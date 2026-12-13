@@ -10,6 +10,14 @@ class Libdogleg < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/libdogleg-0.18"
+    sha256 cellar: :any, arm64_tahoe:   "dc979568fe02893b93aab5a1d138950f95e0c4262f66e0ad60acf1c3a1959ecc"
+    sha256 cellar: :any, arm64_sequoia: "c39200f87181e7e3bad160b65984c05dda92da8b18ad26c74abb048a144532ce"
+    sha256 cellar: :any, arm64_linux:   "03f554dd981c2e21cd20965c2cec06b3af98bbd4dc2e78f0dadc2ecfbfa1e4f6"
+    sha256 cellar: :any, x86_64_linux:  "a7336580dca1c751ae6c784e9c809bd9e639e4f2d282ef659b66a6ff60ca4482"
+  end
+
   depends_on "dkogan/calibration/mrbuild" => :build
   depends_on "openblas"
   depends_on "suite-sparse"
