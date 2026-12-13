@@ -9,6 +9,14 @@ class Vnlog < Formula
   sha256 "ec9ab6f21b900beaae0e7e40892d587ac900d3cb36cf3ac1b175dbe9a2c10b7f"
   license "LGPL-2.1-or-later"
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/vnlog-1.45"
+    sha256 cellar: :any, arm64_tahoe:   "e6501d0274c44e7138b1e2291dc971f588a78db92423a2ce6c29208a3460b84c"
+    sha256 cellar: :any, arm64_sequoia: "b18ad4bcb676a7c5b48c3b8b5352dc3fee1e99a5ac12728ccffb2deaa51bec44"
+    sha256 cellar: :any, arm64_linux:   "cf3d66f7c03a614c27d1ea8663d65846a54c6e90ccffabebad0a45b049782b59"
+    sha256 cellar: :any, x86_64_linux:  "904fb365369b990d8f13cfae33cece2ba94f0945f535d8e4cd9af2e4738ea813"
+  end
+
   depends_on "dkogan/calibration/mrbuild" => :build
   depends_on "mawk"
   depends_on "moreutils"
