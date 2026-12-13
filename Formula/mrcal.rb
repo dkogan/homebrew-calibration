@@ -15,6 +15,14 @@ class Mrcal < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/mrcal-2.5.3"
+    sha256 cellar: :any, arm64_tahoe:   "32b7272dd8074fc16952194ec14f080733e841c49f09bb88f2d97997eaf031dc"
+    sha256 cellar: :any, arm64_sequoia: "415884ce8af03f16ea24ce811b1390a46ed188a299a74839a4762c5f23234063"
+    sha256 cellar: :any, arm64_linux:   "0bf7afa905ee72e64b88ae06d58c69520170b90991e334b3b60fae5910cf3ad6"
+    sha256 cellar: :any, x86_64_linux:  "2f108d2ef4ec8de737c6938483128b38a23eeaf135920f4924d3c1a930d1c171"
+  end
+
   depends_on "cython" => :build
   depends_on "dkogan/calibration/mrbuild" => :build
   depends_on "meson" => :build
