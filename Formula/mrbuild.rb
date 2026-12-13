@@ -14,6 +14,14 @@ class Mrbuild < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/mrbuild-1.22"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "632568a90d0c245dffbdf78266baf71b42b5841386ee83490dceb63f865b0141"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ea56ef6b684ee1402f8738969cdc98b401113971983dc2d6431e434ea095f609"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "ed6b298ceac202f5d5c00938ec4f8463a9369e2e5ebb061902adc615e7fb2776"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8684eacd5e17478b70c29faae6bbdd62a4601b7ae4cd889f2a2bd5bc11687606"
+  end
+
   uses_from_macos "perl"
 
   def install
