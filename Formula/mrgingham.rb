@@ -15,6 +15,14 @@ class Mrgingham < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/mrgingham-1.29"
+    sha256 cellar: :any, arm64_tahoe:   "f70622ce907a7924140716233da266dd3912299d046325128668d0650e5ec41c"
+    sha256 cellar: :any, arm64_sequoia: "ec6c5921591c3d6364d71457683c3f264bd64559339b6c46ecf9797abbca37ff"
+    sha256 cellar: :any, arm64_linux:   "96ec9bbc2accf5d0dbeeca7c03ce74acf4d0524087481f11e9291b56c6a80fca"
+    sha256 cellar: :any, x86_64_linux:  "6038c39953040306e0b782dcbed9eeb14dab1175719dd1201cc2824503e47e1d"
+  end
+
   depends_on "dkogan/calibration/mrbuild" => :build
   depends_on "pkgconf" => :build
   depends_on "python-setuptools" => :build
