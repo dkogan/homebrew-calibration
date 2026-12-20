@@ -1,8 +1,8 @@
 class GlImageDisplay < Formula
   desc "OpenGL image viewer with pan and zoom, as an FLTK widget and from Python"
   homepage "https://github.com/dkogan/GL_image_display"
-  url "https://github.com/dkogan/GL_image_display/archive/refs/tags/v0.26.tar.gz"
-  sha256 "9dc1574e20e97b646cab70bbfc168d5ef9b830ed1e3e1fb9decf67a423e7d85b"
+  url "https://github.com/dkogan/GL_image_display/archive/refs/tags/v0.27.tar.gz"
+  sha256 "f7f4cba7c59ecc36e99ad064811e3edfc5f3012275f9fda73fb532a3fda2bdc9"
   license "Apache-2.0"
 
   # Only release tags
@@ -43,11 +43,6 @@ class GlImageDisplay < Formula
       skip "No releases; pinned to a commit"
     end
   end
-
-  # Patch, until a GL_image_display release has it: Fl_Gl_Image_Widget.cc uses
-  # malloc() and free() without including <stdlib.h>, and newer FLTK and SDK
-  # headers no longer include it for us.
-  patch :DATA
 
   def install
     (buildpath/"stb/stb").install resource("stb").files("stb_image.h")
@@ -94,16 +89,3 @@ class GlImageDisplay < Formula
     system python3, "-c", "import Fl_Gl_Image_Widget"
   end
 end
-
-__END__
-diff --git a/Fl_Gl_Image_Widget.cc b/Fl_Gl_Image_Widget.cc
---- a/Fl_Gl_Image_Widget.cc
-+++ b/Fl_Gl_Image_Widget.cc
-@@ -3,6 +3,7 @@
- #include "util.h"
- 
- #include <FL/Fl.H>
-+#include <stdlib.h>
- #include <string.h>
- #include <math.h>
- 
