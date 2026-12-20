@@ -17,11 +17,11 @@ class Mrcal < Formula
   end
 
   bottle do
-    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/mrcal-2.5.3"
-    sha256 cellar: :any, arm64_tahoe:   "32b7272dd8074fc16952194ec14f080733e841c49f09bb88f2d97997eaf031dc"
-    sha256 cellar: :any, arm64_sequoia: "415884ce8af03f16ea24ce811b1390a46ed188a299a74839a4762c5f23234063"
-    sha256 cellar: :any, arm64_linux:   "0bf7afa905ee72e64b88ae06d58c69520170b90991e334b3b60fae5910cf3ad6"
-    sha256 cellar: :any, x86_64_linux:  "2f108d2ef4ec8de737c6938483128b38a23eeaf135920f4924d3c1a930d1c171"
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/mrcal-2.5.3_1"
+    sha256 cellar: :any, arm64_tahoe:   "13c6576aec20f56c2bf269d0fe3d38a4e67321e1472bbfa5b54598bd82bd27e5"
+    sha256 cellar: :any, arm64_sequoia: "415af217406b7ab956f16eb67ad654a870f5245ebeefb5b7a688de900669b631"
+    sha256 cellar: :any, arm64_linux:   "d18ac6d7046f5938cc9f2c558575916a47cc744a91d3dd76c6276786e8914b7e"
+    sha256 cellar: :any, x86_64_linux:  "64b754047e30a1d6f570639fa829514ce7391fad35ce66e85a5536f7bee98ef6"
   end
 
   depends_on "cython" => :build
