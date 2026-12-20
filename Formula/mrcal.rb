@@ -7,6 +7,7 @@ class Mrcal < Formula
   url "https://github.com/dkogan/mrcal/archive/refs/tags/v2.5.3.tar.gz"
   sha256 "aae6e816fdf851c4241058d0c8a3b8e867ac8492a54887da18d38a46702f1672"
   license "Apache-2.0"
+  revision 1
 
   # Only release tags: the repo also has pre-release, wheel/, debian/,
   # mrbuild_ and dated tags, and the dated ones sort as newer.
@@ -30,8 +31,10 @@ class Mrcal < Formula
   depends_on "pkgconf" => :build
   depends_on "python-setuptools" => :build
   depends_on "re2c" => :build
+  depends_on "dkogan/calibration/gl-image-display"
   depends_on "dkogan/calibration/libdogleg"
   depends_on "dkogan/calibration/mrgingham"
+  depends_on "dkogan/calibration/pyfltk"
   depends_on "dkogan/calibration/vnlog"
   depends_on "geos"
   depends_on "gnuplot"
