@@ -5,6 +5,14 @@ class Pyfltk < Formula
   sha256 "40359bb281fd8170bc77b660ecfffd98b0787a72dce61a51f90f3bdd106e5abf"
   license "LGPL-2.0-or-later"
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/pyfltk-1.4.5.0"
+    sha256 cellar: :any, arm64_tahoe:   "7e04ef403815061bbbc4b861c3cc6db3e5651350ac49e878b63d564c64354eb1"
+    sha256 cellar: :any, arm64_sequoia: "c29cc867f8f2b4513f442e5f3ab9999520135ec7ef39a15df7d0115177b83594"
+    sha256 cellar: :any, arm64_linux:   "c514209ad716005cc33c7e548b015128126b7a56da366becae39d28f25a8758a"
+    sha256 cellar: :any, x86_64_linux:  "12ca35c8783ed3f9946ad8faab52c42a1d6a09dfd425f960f2dab09b00e5ceb6"
+  end
+
   depends_on "python-setuptools" => :build
   depends_on "swig" => :build
   depends_on "fltk"
