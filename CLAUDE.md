@@ -180,18 +180,23 @@ Upstream notes:
   - pyfltk is its own formula, not a resource: GL_image_display's Python
     module imports `fltk` too. Homebrew packages Python bindings to C
     libraries the same way (`py3cairo`, `pygobject3`, `pyqt`).
-  - pyfltk 1.4.5.0 doesn't build with SWIG 4.5 (it dropped the Python 2
-    macros the interface files used). Dima's fix is pyfltk master 98a8f0c,
-    carried as an inline patch until a release; Dima asked the pyfltk
-    maintainers for one in December 2026. pyfltk's code is in git on
+  - pyfltk carries three fixes as one inline patch until a release has
+    them; Dima asked the pyfltk maintainers for one in December 2026:
+    - SWIG 4.5 dropped the Python 2 macros the interface files used. Dima's
+      fix is pyfltk master 98a8f0c.
+    - `setup.py` links `-framework AGL`, which the macOS 26 SDK doesn't
+      have.
+    - `%feature("nodirector")` for `as_group`, `as_window` and
+      `as_gl_window`; see the crash below. Not upstream yet. pyfltk's code is in git on
     SourceForge (`git.code.sf.net/p/pyfltk/git-code`); PyPI's SVN link is
     dead.
   - `fltk-config --ldflags` lists every library FLTK uses; pyfltk links with
     `--as-needed`/`-dead_strip_dylibs`, leaving FLTK and libGL.
-  - The pyfltk 1.4.5.0 wheels (SWIG 4.3.1 and 4.4.1) abort when FLTK sends
-    an event to a Python subclass of a non-window widget, in the SWIG
-    director for `as_window()`. A build with SWIG 4.5.1 doesn't on Linux;
-    pyfltk's `test do` checks it, with no display needed.
+  - On macOS, pyfltk aborts when FLTK sends an event to a Python subclass
+    of a non-window widget: the SWIG director for `as_window()` throws
+    `DirectorTypeMismatchException` on its NULL result. The wheels (SWIG
+    4.3.1 and 4.4.1) and a build with SWIG 4.5.1 (CI, macOS 15) all do;
+    Linux doesn't. pyfltk's `test do` checks it, with no display needed.
   - On macOS, GL_image_display before v0.26 got a legacy OpenGL 2.1
     context, which can't compile its `#version 330` shaders, and drew with
     client-side index arrays, which core profile forbids. v0.26 has Harry's
