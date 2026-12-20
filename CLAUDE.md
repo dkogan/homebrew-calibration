@@ -324,9 +324,11 @@ brew linkage --test --strict dkogan/calibration/NAME
 Run `gh workflow run publish.yml -f pull_request=N` on a green PR. It uploads
 the bottles to the releases, commits the bottle blocks on top of the PR's
 commits, and pushes `main`, which closes the PR. The `main` ruleset blocks
-force-pushes and deletion but doesn't require PRs: GitHub Actions can't
-bypass a PR requirement on a personal-account repository, so with one the
-publish fails at its push.
+force-pushes and deletion and requires linear history, but doesn't require
+PRs: GitHub Actions can't bypass a PR requirement on a personal-account
+repository, so with one the publish fails at its push. A PR without bottles,
+such as a Dependabot workflow update, merges with GitHub's rebase or squash
+button; merge commits are refused.
 
 - If "Pull bottles" fails with `ReleaseAsset already_exists`, a release
   already has a file of that name. test-bot numbers the bottles of a formula
