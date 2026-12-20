@@ -14,8 +14,14 @@ class Pyfltk < Formula
     depends_on "mesa"
   end
 
-  # Build with SWIG 4.5, which dropped the Python 2 macros (PyInt_Check, ...)
-  # that the interface files used. pyfltk master 98a8f0c, not in a release yet
+  # Patches, until a pyfltk release has them:
+  # - Build with SWIG 4.5, which dropped the Python 2 macros (PyInt_Check,
+  #   ...) that the interface files used: pyfltk master 98a8f0c.
+  # - Don't link the AGL framework, which the macOS 26 SDK no longer has.
+  # - Don't route as_group(), as_window() and as_gl_window() through SWIG
+  #   directors. FLTK calls them on every widget it sends an event to, and on
+  #   macOS a Python subclass's NULL result aborts with
+  #   DirectorTypeMismatchException.
   patch :DATA
 
   def install
@@ -25,9 +31,9 @@ class Pyfltk < Formula
   end
 
   test do
-    # FLTK dispatches events to a Python subclass of a non-window widget
-    # through the SWIG director for as_window(). The pyfltk 1.4.5.0 wheels
-    # (older SWIG) abort there with a DirectorTypeMismatchException
+    # FLTK dispatches events to a Python subclass of a non-window widget,
+    # calling as_window() on it. Through a SWIG director that aborts on macOS
+    # with a DirectorTypeMismatchException
     (testpath/"as_window.py").write <<~PY
       import fltk
       from fltk import Fl_Window, Fl_Multiline_Output, Fl_Button, FL_ENTER
@@ -394,3 +400,34 @@ index 4067783..104be80 100644
  	SWIG_ConvertPtr(thisPtrString, (void **)&theMenu, SWIGTYPE_p_Fl_Menu_, 0);
  
  	Fl_Menu_Item *theMenuItems = createFl_Menu_Item_Array( NULL, menuList);
+diff --git a/setup.py b/setup.py
+index 09abc04..755ded1 100755
+--- a/setup.py
++++ b/setup.py
+@@ -145,7 +145,7 @@ elif sys.platform == 'darwin':
+         osx_arch = "ppc"
+ 
+     compile_arg_list=['-arch', osx_arch]
+-    link_arg_list=['-stdlib=libc++', '-arch', osx_arch, '-framework','ApplicationServices','-framework','Carbon','-framework', 'Cocoa', '-framework','OpenGL','-framework','AGL','-rpath', fltk_lib_dir]
++    link_arg_list=['-stdlib=libc++', '-arch', osx_arch, '-framework','ApplicationServices','-framework','Carbon','-framework', 'Cocoa', '-framework','OpenGL','-rpath', fltk_lib_dir]
+ 
+ else:
+     print("Platform not officially supported!")
+diff --git a/swig/fltk.i b/swig/fltk.i
+index e9f952b..144c86a 100644
+--- a/swig/fltk.i
++++ b/swig/fltk.i
+@@ -20,6 +20,13 @@ graphical user interfaces."
+ %feature("nodirector") Fl_EPS_File_Surface;
+ %feature("nodirector") Fl_Display_Device;
+ 
++// FLTK calls these on every widget it sends an event to. Through a director,
++// a NULL result from a Python subclass aborts on macOS with
++// DirectorTypeMismatchException ('Fl_Window *')
++%feature("nodirector") as_group;
++%feature("nodirector") as_window;
++%feature("nodirector") as_gl_window;
++
+ %feature("compactdefaultargs");
+ 
+ %feature("director:except") {
