@@ -10,16 +10,20 @@ December 2026, so this tap is their home.
 
 ## Formulae
 
-Five formulae, in dependency order:
+Seven formulae, in dependency order:
 
 1. **mrbuild**: the build system, needed at build time by all the others.
 2. **libdogleg**: needs `suite-sparse`.
 3. **vnlog**: Perl tools, the C library `libvnlog`, and Perl and Python modules.
 4. **mrgingham**: needs OpenCV.
-5. **mrcal**: the C library, the Python package and the `mrcal-*` tools.
+5. **pyfltk**: Python bindings for FLTK, from PyPI.
+6. **gl-image-display**: GL_image_display, the OpenGL image widget, with its
+   FLTK library and Python module; needs pyfltk.
+7. **mrcal**: the C library, the Python package and the `mrcal-*` tools;
+   `mrcal-stereo --viz stereo` needs gl-image-display and pyfltk.
 
-All five build from upstream release tags, with no patches. A formula is done
-when:
+All seven build from upstream releases. Only pyfltk carries a patch (see
+findings). A formula is done when:
 
 - `brew install --build-from-source` succeeds;
 - `brew test` and `brew audit --strict --online` pass;
@@ -33,10 +37,12 @@ The versions in December 2026:
 
 | Source | Version | In the tap |
 |---|---|---|
-| mrbuild | v1.22 | build dependency of the other four |
+| mrbuild | v1.22 | build dependency of all but pyfltk |
 | libdogleg | v0.18 | dependency of mrcal |
 | vnlog | v1.45 | dependency of mrgingham and mrcal |
 | mrgingham | v1.29 | dependency of mrcal |
+| pyfltk | 1.4.5.0 | dependency of gl-image-display and mrcal |
+| GL_image_display | v0.26 | dependency of mrcal |
 | mrcal | v2.5.3 | |
 
 A new mrbuild release is one formula bump; its dependents only see it when
@@ -169,6 +175,33 @@ Upstream notes:
     `python3.15 -c "import mrgingham"` works.
   - The `mrcal-show-*` tools plot with Homebrew's `gnuplot` (qt, pngcairo,
     pdfcairo, svg): checked on Linux, not yet on macOS.
+- **mrcal-stereo's viewer** (`--viz stereo`) is GL_image_display's
+  `Fl_Gl_Image_Widget` from Python, through pyfltk.
+  - pyfltk is its own formula, not a resource: GL_image_display's Python
+    module imports `fltk` too. Homebrew packages Python bindings to C
+    libraries the same way (`py3cairo`, `pygobject3`, `pyqt`).
+  - pyfltk 1.4.5.0 doesn't build with SWIG 4.5 (it dropped the Python 2
+    macros the interface files used). Dima's fix is pyfltk master 98a8f0c,
+    carried as an inline patch until a release; Dima asked the pyfltk
+    maintainers for one in December 2026. pyfltk's code is in git on
+    SourceForge (`git.code.sf.net/p/pyfltk/git-code`); PyPI's SVN link is
+    dead.
+  - `fltk-config --ldflags` lists every library FLTK uses; pyfltk links with
+    `--as-needed`/`-dead_strip_dylibs`, leaving FLTK and libGL.
+  - The pyfltk 1.4.5.0 wheels (SWIG 4.3.1 and 4.4.1) abort when FLTK sends
+    an event to a Python subclass of a non-window widget, in the SWIG
+    director for `as_window()`. A build with SWIG 4.5.1 doesn't on Linux;
+    pyfltk's `test do` checks it, with no display needed.
+  - On macOS, GL_image_display before v0.26 got a legacy OpenGL 2.1
+    context, which can't compile its `#version 330` shaders, and drew with
+    client-side index arrays, which core profile forbids. v0.26 has Harry's
+    fixes (GL_image_display #1-#5): `FL_OPENGL3` on macOS, `glDrawArrays()`,
+    `USE_LOCAL_STB_IMPLEMENTATION` (Homebrew has no stb), `-lX11` only on
+    Linux, and the FLTK library name from mrbuild 1.22's
+    `MRBUILD_LIBSO_FULL`. Its `test do` draws a frame on macOS, where
+    GitHub's runners have a desktop session.
+  - GL_image_display's build needs `SWIG_FLAGS` (FLTK's headers) in the
+    environment: mrbuild refuses it as a make argument.
 - **Python.** Use Homebrew's built-in `Formula#python3`, not a formula's own
   `def python3`. It's a `Pathname` to the one `python@3.x` dependency, so the
   extensions' version comes from `Language::Python.major_minor_version(python3)`.

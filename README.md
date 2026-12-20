@@ -7,6 +7,9 @@ macOS (Apple Silicon) and Homebrew on Linux:
 - [mrgingham](https://github.com/dkogan/mrgingham): the chessboard corner finder
 - [mrcal](https://github.com/dkogan/mrcal): the calibration solver and tools
 - [libdogleg](https://github.com/dkogan/libdogleg): the optimizer mrcal uses
+- [GL_image_display](https://github.com/dkogan/GL_image_display) and
+  [pyfltk](https://pyfltk.sourceforge.io/): the image viewer that
+  `mrcal-stereo --viz stereo` uses
 - [mrbuild](https://github.com/dkogan/mrbuild): the build system, needed only
   to build the others from source
 
