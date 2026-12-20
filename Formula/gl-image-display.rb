@@ -38,6 +38,11 @@ class GlImageDisplay < Formula
     end
   end
 
+  # Patch, until a GL_image_display release has it: Fl_Gl_Image_Widget.cc uses
+  # malloc() and free() without including <stdlib.h>, and newer FLTK and SDK
+  # headers no longer include it for us.
+  patch :DATA
+
   def install
     (buildpath/"stb/stb").install resource("stb").files("stb_image.h")
     ENV.append "CFLAGS", "-I#{buildpath}/stb"
@@ -81,30 +86,18 @@ class GlImageDisplay < Formula
 
   test do
     system python3, "-c", "import Fl_Gl_Image_Widget"
-
-    # Draw a frame. GitHub's macOS runners have a desktop session; Linux CI
-    # has no display. A GL error aborts with an assertion in GL_image_display.c
-    if OS.mac?
-      (testpath/"draw.py").write <<~PY
-        import numpy as np
-        from fltk import Fl, Fl_Window
-        from Fl_Gl_Image_Widget import Fl_Gl_Image_Widget
-
-        window = Fl_Window(100, 100, 400, 400, "gl-image-display test")
-        widget = Fl_Gl_Image_Widget(0, 0, 400, 400)
-        window.end()
-        window.show()
-        widget.update_image(image_data = np.tile(np.arange(256, dtype=np.uint8), (256, 1)))
-        widget.set_lines(dict(points    = np.array((((10., 10.), (200., 200.)),), dtype=np.float32),
-                              color_rgb = np.array((1, 0, 0), dtype=np.float32)))
-
-        def done(*_):
-            print("drew", flush=True)
-            window.hide()
-        Fl.add_timeout(2.0, done)
-        Fl.run()
-      PY
-      assert_equal "drew", shell_output("#{python3} draw.py").strip
-    end
   end
 end
+
+__END__
+diff --git a/Fl_Gl_Image_Widget.cc b/Fl_Gl_Image_Widget.cc
+--- a/Fl_Gl_Image_Widget.cc
++++ b/Fl_Gl_Image_Widget.cc
+@@ -3,6 +3,7 @@
+ #include "util.h"
+ 
+ #include <FL/Fl.H>
++#include <stdlib.h>
+ #include <string.h>
+ #include <math.h>
+ 

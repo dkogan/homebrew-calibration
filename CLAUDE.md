@@ -22,8 +22,8 @@ Seven formulae, in dependency order:
 7. **mrcal**: the C library, the Python package and the `mrcal-*` tools;
    `mrcal-stereo --viz stereo` needs gl-image-display and pyfltk.
 
-All seven build from upstream releases. Only pyfltk carries a patch (see
-findings). A formula is done when:
+All seven build from upstream releases. Only pyfltk and gl-image-display
+carry patches (see findings). A formula is done when:
 
 - `brew install --build-from-source` succeeds;
 - `brew test` and `brew audit --strict --online` pass;
@@ -203,8 +203,14 @@ Upstream notes:
     fixes (GL_image_display #1-#5): `FL_OPENGL3` on macOS, `glDrawArrays()`,
     `USE_LOCAL_STB_IMPLEMENTATION` (Homebrew has no stb), `-lX11` only on
     Linux, and the FLTK library name from mrbuild 1.22's
-    `MRBUILD_LIBSO_FULL`. Its `test do` draws a frame on macOS, where
-    GitHub's runners have a desktop session.
+    `MRBUILD_LIBSO_FULL`.
+  - v0.26's `Fl_Gl_Image_Widget.cc` uses `malloc()` and `free()` without
+    `<stdlib.h>`, which newer FLTK and SDK headers no longer provide: the
+    build fails on macOS 26. The formula patches it until a release has it.
+  - Its `test do` only imports the module. A test that opens a window aborts
+    under `brew test`'s macOS sandbox, which denies the `launchservicesd`
+    lookup that FLTK's `NSApplication` init needs. To check drawing, run
+    `mrcal-stereo --viz stereo` by hand.
   - GL_image_display's build needs `SWIG_FLAGS` (FLTK's headers) in the
     environment: mrbuild refuses it as a make argument.
 - **Python.** Use Homebrew's built-in `Formula#python3`, not a formula's own
