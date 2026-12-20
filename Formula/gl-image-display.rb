@@ -15,12 +15,18 @@ class GlImageDisplay < Formula
   depends_on "swig" => :build
   depends_on "dkogan/calibration/pyfltk"
   depends_on "fltk"
-  depends_on "freeglut"
   depends_on "libepoxy"
   depends_on "numpy"
   depends_on "python@3.15"
 
+  # GL_image_display.c includes <GL/freeglut.h>. macOS links Apple's GLUT
+  # framework, so it needs only the header
+  on_macos do
+    depends_on "freeglut" => :build
+  end
+
   on_linux do
+    depends_on "freeglut"
     depends_on "libx11"
     depends_on "mesa"
     depends_on "mesa-glu"

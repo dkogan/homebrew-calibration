@@ -55,10 +55,8 @@ Upstream notes:
   mrcal fixes for the tap on `release-2.5`; master will become 3.0.
 - libdogleg's licence-version fix is merged but untagged; a new tag is
   optional.
-- `mrcal-stereo --viz stereo` needs pyfltk and GL_image_display, which the
-  tap leaves out. pyfltk 1.4.5.0 doesn't build with SWIG 4.5, and
-  GL_image_display needs `-lstb` and `-lX11` fixes and probably an OpenGL
-  3.3 core context on macOS.
+- pyfltk and GL_image_display each need a release with the fixes the tap
+  patches in (see findings).
 - Upstream's macOS wheel build is a working recipe for the macOS
   dependencies: `mrcal/packaging/build-deps-{common,macos}.sh`.
 
@@ -204,9 +202,11 @@ Upstream notes:
     `USE_LOCAL_STB_IMPLEMENTATION` (Homebrew has no stb), `-lX11` only on
     Linux, and the FLTK library name from mrbuild 1.22's
     `MRBUILD_LIBSO_FULL`.
-  - v0.26's `Fl_Gl_Image_Widget.cc` uses `malloc()` and `free()` without
-    `<stdlib.h>`, which newer FLTK and SDK headers no longer provide: the
-    build fails on macOS 26. The formula patches it until a release has it.
+  - v0.26 doesn't build on macOS 26: `Fl_Gl_Image_Widget.cc` calls
+    `malloc()` without `<stdlib.h>`. The formula patches it in.
+  - `GL_image_display.c` includes `<GL/freeglut.h>` everywhere, but macOS
+    links Apple's GLUT framework: freeglut is a build dependency there, and
+    Mesa and X11 stay out of the bottle's dependencies.
   - Its `test do` only imports the module. A test that opens a window aborts
     under `brew test`'s macOS sandbox, which denies the `launchservicesd`
     lookup that FLTK's `NSApplication` init needs. To check drawing, run
