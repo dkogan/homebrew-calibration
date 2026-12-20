@@ -11,6 +11,14 @@ class GlImageDisplay < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/dkogan/homebrew-calibration/releases/download/gl-image-display-0.27"
+    sha256 cellar: :any, arm64_tahoe:   "4bf4f7a6ab65a8c832882428ae28472e389668123525b9423fe982c7dceece21"
+    sha256 cellar: :any, arm64_sequoia: "a251bfe228fc9a75b1bc55965bcac0a392ddd19e6b4e8359ac2a3baabfe642fe"
+    sha256 cellar: :any, arm64_linux:   "e68e65f7cd8a3e0b1c31cc0cea8d2a9ed9d045b1fd6caa3673735300366717b2"
+    sha256 cellar: :any, x86_64_linux:  "5b18197df7ff3611c8689f6574edf6ca7529eae737e2b9d89b5f8e32c86d9a86"
+  end
+
   depends_on "dkogan/calibration/mrbuild" => :build
   depends_on "swig" => :build
   depends_on "dkogan/calibration/pyfltk"
