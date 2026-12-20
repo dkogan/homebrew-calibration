@@ -22,8 +22,8 @@ Seven formulae, in dependency order:
 7. **mrcal**: the C library, the Python package and the `mrcal-*` tools;
    `mrcal-stereo --viz stereo` needs gl-image-display and pyfltk.
 
-All seven build from upstream releases. Only pyfltk and gl-image-display
-carry patches (see findings). A formula is done when:
+All seven build from upstream releases. Only pyfltk carries patches (see
+findings). A formula is done when:
 
 - `brew install --build-from-source` succeeds;
 - `brew test` and `brew audit --strict --online` pass;
@@ -42,7 +42,7 @@ The versions in December 2026:
 | vnlog | v1.45 | dependency of mrgingham and mrcal |
 | mrgingham | v1.29 | dependency of mrcal |
 | pyfltk | 1.4.5.0 | dependency of gl-image-display and mrcal |
-| GL_image_display | v0.26 | dependency of mrcal |
+| GL_image_display | v0.27 | dependency of mrcal |
 | mrcal | v2.5.3 | |
 
 A new mrbuild release is one formula bump; its dependents only see it when
@@ -55,8 +55,7 @@ Upstream notes:
   mrcal fixes for the tap on `release-2.5`; master will become 3.0.
 - libdogleg's licence-version fix is merged but untagged; a new tag is
   optional.
-- pyfltk and GL_image_display each need a release with the fixes the tap
-  patches in (see findings).
+- pyfltk needs a release with the fixes the tap patches in (see findings).
 - Upstream's macOS wheel build is a working recipe for the macOS
   dependencies: `mrcal/packaging/build-deps-{common,macos}.sh`.
 
@@ -203,7 +202,7 @@ Upstream notes:
     Linux, and the FLTK library name from mrbuild 1.22's
     `MRBUILD_LIBSO_FULL`.
   - v0.26 doesn't build on macOS 26: `Fl_Gl_Image_Widget.cc` calls
-    `malloc()` without `<stdlib.h>`. The formula patches it in.
+    `malloc()` without `<stdlib.h>`. v0.27 has the include (#7).
   - `GL_image_display.c` includes `<GL/freeglut.h>` everywhere, but macOS
     links Apple's GLUT framework: freeglut is a build dependency there, and
     Mesa and X11 stay out of the bottle's dependencies.
