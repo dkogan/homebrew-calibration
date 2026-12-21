@@ -190,10 +190,26 @@ Upstream notes:
   - `fltk-config --ldflags` lists every library FLTK uses; pyfltk links with
     `--as-needed`/`-dead_strip_dylibs`, leaving FLTK and libGL.
   - On macOS, pyfltk aborts when FLTK sends an event to a Python subclass
-    of a non-window widget: the SWIG director for `as_window()` throws
-    `DirectorTypeMismatchException` on its NULL result. The wheels (SWIG
-    4.3.1 and 4.4.1) and a build with SWIG 4.5.1 (CI, macOS 15) all do;
-    Linux doesn't. pyfltk's `test do` checks it, with no display needed.
+    of a non-window widget. Two causes, both found on the Apple Silicon Mac
+    in December 2026:
+    - The director for `as_window()` gets `None` from Python and rejects it
+      (`DirectorTypeMismatchException`): SWIG bug swig/swig#3279. The
+      generated director leaves `swig_owntype own` uninitialized on the
+      `None` path, and Apple's clang at `-O2` and up compiles the inlined
+      `SWIG_Python_ConvertPtrAndOwn()` without its `Py_None` test.
+      Initializing `own` fixes it. The wheels (SWIG 4.3.1 and 4.4.1) and a
+      build with SWIG 4.5.1 (CI, macOS 15) all abort. On Linux, GCC and
+      clang with libstdc++ don't trigger it, but clang 23 with libc++ does,
+      so it's clang plus libc++, not macOS. SWIG master (November 2026 on)
+      has a longer conversion function that clang doesn't inline, which
+      hides it; the defect is still there.
+    - The exception aborts instead of becoming a Python exception because
+      Homebrew's libfltk has no unwind information on macOS (FLTK's
+      autotools build adds `-fno-exceptions`), so it can't unwind through
+      FLTK's frames to SWIG's catch. Any C++ exception thrown through
+      libfltk aborts there.
+    - pyfltk's `test do` checks it, with no display needed. The
+      `nodirector` patch can go once Homebrew's `swig` has a fix for #3279.
   - On macOS, GL_image_display before v0.26 got a legacy OpenGL 2.1
     context, which can't compile its `#version 330` shaders, and drew with
     client-side index arrays, which core profile forbids. v0.26 has Harry's

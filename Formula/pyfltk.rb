@@ -27,9 +27,9 @@ class Pyfltk < Formula
   #   ...) that the interface files used: pyfltk master 98a8f0c.
   # - Don't link the AGL framework, which the macOS 26 SDK no longer has.
   # - Don't route as_group(), as_window() and as_gl_window() through SWIG
-  #   directors. FLTK calls them on every widget it sends an event to, and on
-  #   macOS a Python subclass's NULL result aborts with
-  #   DirectorTypeMismatchException.
+  #   directors. On macOS, FLTK's as_window() call on a Python subclass of a
+  #   non-window widget aborts with DirectorTypeMismatchException: SWIG bug
+  #   swig/swig#3279. Drop this once Homebrew's swig has a fix.
   patch :DATA
 
   def install
@@ -422,16 +422,17 @@ index 09abc04..755ded1 100755
  else:
      print("Platform not officially supported!")
 diff --git a/swig/fltk.i b/swig/fltk.i
-index e9f952b..144c86a 100644
+index e9f952b..8ea7f0e 100644
 --- a/swig/fltk.i
 +++ b/swig/fltk.i
-@@ -20,6 +20,13 @@ graphical user interfaces."
+@@ -20,6 +20,14 @@ graphical user interfaces."
  %feature("nodirector") Fl_EPS_File_Surface;
  %feature("nodirector") Fl_Display_Device;
  
-+// FLTK calls these on every widget it sends an event to. Through a director,
-+// a NULL result from a Python subclass aborts on macOS with
-+// DirectorTypeMismatchException ('Fl_Window *')
++// SWIG bug swig/swig#3279: built with clang at -O2 and above, a director
++// can reject None for a pointer result. FLTK's send() calls as_window() on
++// the widget, so on macOS a Python subclass of a non-window widget aborts.
++// Python code has no reason to override these three
 +%feature("nodirector") as_group;
 +%feature("nodirector") as_window;
 +%feature("nodirector") as_gl_window;
