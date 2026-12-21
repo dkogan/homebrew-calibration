@@ -1,8 +1,8 @@
 class GlImageDisplay < Formula
   desc "OpenGL image viewer with pan and zoom, as an FLTK widget and from Python"
   homepage "https://github.com/dkogan/GL_image_display"
-  url "https://github.com/dkogan/GL_image_display/archive/refs/tags/v0.27.tar.gz"
-  sha256 "f7f4cba7c59ecc36e99ad064811e3edfc5f3012275f9fda73fb532a3fda2bdc9"
+  url "https://github.com/dkogan/GL_image_display/archive/refs/tags/v0.28.tar.gz"
+  sha256 "057f17ccdc1446eb916df10be8dcf6f2d8fb2351b896d34310ff3ba8a3ccce35"
   license "Apache-2.0"
 
   # Only release tags
