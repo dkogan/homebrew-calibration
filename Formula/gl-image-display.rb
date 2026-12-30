@@ -37,7 +37,6 @@ class GlImageDisplay < Formula
     depends_on "freeglut"
     depends_on "libx11"
     depends_on "mesa"
-    depends_on "mesa-glu"
   end
 
   # Header-only; GL_image_display compiles stb_image in with
