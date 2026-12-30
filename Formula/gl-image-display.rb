@@ -13,10 +13,11 @@ class GlImageDisplay < Formula
 
   bottle do
     root_url "https://github.com/dkogan/homebrew-calibration/releases/download/gl-image-display-0.28"
-    sha256 cellar: :any, arm64_tahoe:   "27d5a0afc5029da68969fd3dfe30a76d2dc5eacd1994a0e6bed2c8e26607fdcd"
-    sha256 cellar: :any, arm64_sequoia: "bc40c1b9a5cf92582ff133790f9c01c3fb913d67385bcd25e48391122acd3fda"
-    sha256 cellar: :any, arm64_linux:   "edf8df4887e5207984dd44bd1ee66ebe0f3385d23679a6772425f2cb4fdb568b"
-    sha256 cellar: :any, x86_64_linux:  "fc248cfacfc505278531394bf5b5224710dd492b0d5683e96a1ca9db7d32a41e"
+    rebuild 1
+    sha256 cellar: :any, arm64_tahoe:   "fc8b4169494a4964364c41c003b68bd52458ad8e29e35d2e1cd006f67e771f11"
+    sha256 cellar: :any, arm64_sequoia: "e336729274021ae185a8f97645165a923fc37aa9cb9ae2f715eed171db591314"
+    sha256 cellar: :any, arm64_linux:   "95cf45907d256949c791fb23ab8c87a8c5d7e0ff8d32632eb46a0a0e312a35e1"
+    sha256 cellar: :any, x86_64_linux:  "c9d17ff83172bd4aa63f5382b687b6ffccdbb65f5596c3bca0c8d80370a35885"
   end
 
   depends_on "dkogan/calibration/mrbuild" => :build
