@@ -12,7 +12,8 @@ December 2026, so this tap is their home.
 
 Seven formulae, in dependency order:
 
-1. **mrbuild**: the build system, needed at build time by all the others.
+1. **mrbuild**: the build system, needed at build time by all the others
+   except pyfltk.
 2. **libdogleg**: needs `suite-sparse`.
 3. **vnlog**: Perl tools, the C library `libvnlog`, and Perl and Python modules.
 4. **mrgingham**: needs OpenCV.
@@ -33,18 +34,6 @@ findings). A formula is done when:
 Keep the `test do` blocks quick. Upstream's full test suites belong in the
 build, if anywhere: mrcal's `test-nosampling` is far too slow for `test do`.
 
-The versions in December 2026:
-
-| Source | Version | In the tap |
-|---|---|---|
-| mrbuild | v1.22 | build dependency of all but pyfltk |
-| libdogleg | v0.18 | dependency of mrcal |
-| vnlog | v1.45 | dependency of mrgingham and mrcal |
-| mrgingham | v1.29 | dependency of mrcal |
-| pyfltk | 1.4.5.0 | dependency of gl-image-display and mrcal |
-| GL_image_display | v0.27 | dependency of mrcal |
-| mrcal | v2.5.3 | |
-
 A new mrbuild release is one formula bump; its dependents only see it when
 they're next built. A libdogleg release that changes its ABI (`libdogleg.so.2`)
 needs a mrcal `revision` too.
@@ -55,7 +44,8 @@ Upstream notes:
   mrcal fixes for the tap on `release-2.5`; master will become 3.0.
 - libdogleg's licence-version fix is merged but untagged; a new tag is
   optional.
-- pyfltk needs a release with the fixes the tap patches in (see findings).
+- pyfltk's master has the fixes the tap patches in; it needs a release (see
+  findings).
 - Upstream's macOS wheel build is a working recipe for the macOS
   dependencies: `mrcal/packaging/build-deps-{common,macos}.sh`.
 
@@ -151,7 +141,8 @@ Upstream notes:
     use: `opencv` ships `cv2` for 3.15 only, and `cython`, `meson`,
     `python-packaging` and `python-setuptools` are on it too. Under 3.14,
     mrcal's build-time tests fail with "No module named 'cv2'". When
-    Homebrew moves again, move vnlog, mrgingham and mrcal together.
+    Homebrew moves again, move vnlog, mrgingham, pyfltk, gl-image-display
+    and mrcal together.
   - Every non-PyPI resource needs a `livecheck` (stb: `skip`), or
     `brew update-python-resources` refuses the formula; and the resources
     without one must be contiguous, with no comment between them, or it
@@ -178,15 +169,14 @@ Upstream notes:
     module imports `fltk` too. Homebrew packages Python bindings to C
     libraries the same way (`py3cairo`, `pygobject3`, `pyqt`).
   - pyfltk carries three fixes as one inline patch until a release has
-    them; Dima asked the pyfltk maintainers for one in December 2026:
-    - SWIG 4.5 dropped the Python 2 macros the interface files used. Dima's
-      fix is pyfltk master 98a8f0c.
+    them. All are on pyfltk master (98a8f0c and b595324, December 2026):
+    - SWIG 4.5 dropped the Python 2 macros the interface files used.
     - `setup.py` links `-framework AGL`, which the macOS 26 SDK doesn't
       have.
     - `%feature("nodirector")` for `as_group`, `as_window` and
-      `as_gl_window`; see the crash below. Not upstream yet. pyfltk's code is in git on
-    SourceForge (`git.code.sf.net/p/pyfltk/git-code`); PyPI's SVN link is
-    dead.
+      `as_gl_window`; see the crash below.
+  - pyfltk's code is in git on SourceForge
+    (`git.code.sf.net/p/pyfltk/git-code`); PyPI's SVN link is dead.
   - `fltk-config --ldflags` lists every library FLTK uses; pyfltk links with
     `--as-needed`/`-dead_strip_dylibs`, leaving FLTK and libGL.
   - On macOS, pyfltk aborts when FLTK sends an event to a Python subclass
@@ -208,8 +198,8 @@ Upstream notes:
       autotools build adds `-fno-exceptions`), so it can't unwind through
       FLTK's frames to SWIG's catch. Any C++ exception thrown through
       libfltk aborts there.
-    - pyfltk's `test do` checks it, with no display needed. The
-      `nodirector` patch can go once Homebrew's `swig` has a fix for #3279.
+    - pyfltk's `test do` checks it, with no display needed. The SWIG
+      fix is swig/swig#3644.
   - On macOS, GL_image_display before v0.26 got a legacy OpenGL 2.1
     context, which can't compile its `#version 330` shaders, and drew with
     client-side index arrays, which core profile forbids. v0.26 has Harry's
@@ -252,9 +242,9 @@ Upstream notes:
   `test/test--mrgingham-find-board`, with the venv's Python.
 - **livecheck.** With no `livecheck` block, livecheck matches every git tag.
   mrcal's `2023-07-26--triangulated-features-merged` tag then sorts as newer
-  than 2.5.2, so autobump would open bogus PRs. mrbuild, libdogleg, mrgingham
-  and mrcal restrict livecheck to `vX.Y[.Z]` tags. All five formulae use tag
-  URLs, so autobump can bump them.
+  than 2.5.2, so autobump would open bogus PRs. mrbuild, libdogleg, mrgingham,
+  gl-image-display and mrcal restrict livecheck to `vX.Y[.Z]` tags. autobump
+  can bump all seven: six use tag URLs, and pyfltk uses a PyPI sdist.
 - **Autobump PRs** need the repository setting "Allow GitHub Actions to
   create and approve pull requests"; without it the bump branch is pushed
   but the PR fails ("GitHub Actions is not permitted to create or approve
